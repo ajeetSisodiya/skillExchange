@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: SkillExchange
+  datasource:
+    # Defaults to in-memory H2 for local runs; override DB_URL/DB_USERNAME/DB_PASSWORD/DB_DRIVER for Postgres.
+    url: ${DB_URL:jdbc:h2:mem:skillexchange;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+
+security:
+  jwt:
+    # 32+ byte base64 encoded secret for HS256
+    secret: ${JWT_SECRET:c2tpbGwtZXhjaGFuZ2Utc2VjcmV0LWtleS1zaG91bGQtYmUtYmFzZTY0LWVuY29kZWQ=}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+server:
+  port: ${PORT:9090}

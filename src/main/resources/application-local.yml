@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:skillexchange;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+
+security:
+  jwt:
+    secret: c2tpbGwtZXhjaGFuZ2Utc2VjcmV0LWtleS1zaG91bGQtYmUtYmFzZTY0LWVuY29kZWQ=
+    expiration-ms: 86400000

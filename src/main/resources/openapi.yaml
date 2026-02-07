@@ -1,0 +1,410 @@
+openapi: 3.0.1
+info:
+  title: Skill Exchange API
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/auth/login:
+    post:
+      summary: Login and get JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/profiles/me:
+    get:
+      summary: Get my profile
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: My profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    put:
+      summary: Update my profile
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+  /api/profiles/{userId}:
+    get:
+      summary: Get public profile
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+  /api/skills:
+    get:
+      summary: List my skills
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - in: query
+          name: direction
+          required: false
+          schema:
+            $ref: '#/components/schemas/SkillDirection'
+      responses:
+        '200':
+          description: Skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SkillResponse'
+    post:
+      summary: Add a skill
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillResponse'
+  /api/skills/{id}:
+    put:
+      summary: Update a skill
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillResponse'
+    delete:
+      summary: Delete a skill
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted
+  /api/matches:
+    get:
+      summary: Get matches for my teach/learn skills
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Match results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchResult'
+  /api/swaps:
+    get:
+      summary: List swap requests (sent and received)
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            $ref: '#/components/schemas/SwapRequestStatus'
+      responses:
+        '200':
+          description: Swap requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SwapRequestResponse'
+    post:
+      summary: Create swap request
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwapRequestCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapRequestResponse'
+  /api/swaps/{id}/accept:
+    post:
+      summary: Accept swap request
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapRequestResponse'
+  /api/swaps/{id}/reject:
+    post:
+      summary: Reject swap request
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapRequestResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, fullName]
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          example: StrongPass123
+        fullName:
+          type: string
+          example: Alex Doe
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          example: StrongPass123
+    AuthResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 1
+        email:
+          type: string
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiJ9...
+    ProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          example: Alex Doe
+        bio:
+          type: string
+          example: I teach guitar and learn coding
+        location:
+          type: string
+          example: Remote
+    ProfileResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type: string
+        bio:
+          type: string
+        location:
+          type: string
+    SkillDirection:
+      type: string
+      enum: [TEACH, LEARN]
+    ProficiencyLevel:
+      type: string
+      enum: [BEGINNER, INTERMEDIATE, EXPERT]
+    SkillRequest:
+      type: object
+      required: [name, proficiency, direction]
+      properties:
+        name:
+          type: string
+          example: Guitar
+        category:
+          type: string
+          example: Music
+        proficiency:
+          $ref: '#/components/schemas/ProficiencyLevel'
+        direction:
+          $ref: '#/components/schemas/SkillDirection'
+    SkillResponse:
+      allOf:
+        - $ref: '#/components/schemas/SkillRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+            userId:
+              type: integer
+    MatchCandidate:
+      type: object
+      properties:
+        userId:
+          type: integer
+        fullName:
+          type: string
+        bio:
+          type: string
+        skillId:
+          type: integer
+        skillName:
+          type: string
+        category:
+          type: string
+        direction:
+          $ref: '#/components/schemas/SkillDirection'
+        proficiency:
+          $ref: '#/components/schemas/ProficiencyLevel'
+    MatchResult:
+      type: object
+      properties:
+        peopleWhoWantMyTeachSkills:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchCandidate'
+        peopleWhoCanTeachMyLearnSkills:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchCandidate'
+    SwapRequestCreate:
+      type: object
+      required: [receiverUserId, teachSkillId, learnSkillId]
+      properties:
+        receiverUserId:
+          type: integer
+          example: 2
+        teachSkillId:
+          type: integer
+          example: 1
+        learnSkillId:
+          type: integer
+          example: 3
+    SwapRequestStatus:
+      type: string
+      enum: [PENDING, ACCEPTED, REJECTED]
+    SwapRequestResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        requesterId:
+          type: integer
+        receiverId:
+          type: integer
+        teachSkillId:
+          type: integer
+        learnSkillId:
+          type: integer
+        teachSkillName:
+          type: string
+        learnSkillName:
+          type: string
+        status:
+          $ref: '#/components/schemas/SwapRequestStatus'
+        createdAt:
+          type: string
+          format: date-time
